@@ -4,8 +4,9 @@
 ### تشريح جمجمة الخروف ثلاثي الأبعاد
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2ea44f?style=for-the-badge&logo=github)](https://yassinqp.github.io/Skull-Anatomy-Sheep-Skull/)
-![Three.js](https://img.shields.io/badge/Built%20with-Three.js-000000?style=for-the-badge&logo=three.js)
+![Sketchfab](https://img.shields.io/badge/3D%20Model-Sketchfab-1CAAD9?style=for-the-badge&logo=sketchfab&logoColor=white)
 ![Blender](https://img.shields.io/badge/Colored%20with-Blender-F5792A?style=for-the-badge&logo=blender&logoColor=white)
+![Three.js](https://img.shields.io/badge/Built%20with-Three.js-000000?style=for-the-badge&logo=three.js)
 ![Offline Ready](https://img.shields.io/badge/Mode-Online%20%26%20Offline-blue?style=for-the-badge)
 
 **Interactive 3D veterinary anatomy viewer for the sheep (*Ovis aries*) skull — built with Three.js.**  
@@ -40,15 +41,18 @@
 
 ---
 
-## 🎨 Bone Coloring & Export | تلوين العظام والتصدير
+## 🔄 Project Workflow & Coloring | مراحل بناء المشروع والتلوين
 
-| English | العربية |
-| :--- | :--- |
-| **Painted & Exported with Blender:** Each bone's color mask in `color.png` was manually painted and exported using **Blender** (Texture Paint with solid Hex colors), then mapped directly onto the original 3D skull via UV coordinates without baking. | **التلوين والتصدير عبر Blender:** تم تلوين كل عظمة بلون مميز وتصدير خريطة الألوان (`color.png`) باستخدام برنامج **Blender** (وضع `Texture Paint` بألوان صلبة)، ثم ربطها بالمجسم ثلاثي الأبعاد عبر إحداثيات `UV` بدون الحاجة إلى `Baking`. |
+| Step | English | العربية |
+| :---: | :--- | :--- |
+| **1. Model** | **Sourced from Sketchfab:** The base 3D sheep skull (*Ovis aries*) model was obtained from **Sketchfab**. | **مصدر المجسم (Sketchfab):** تم أخذ النموذج ثلاثي الأبعاد لجمجمة الخروف من موقع **Sketchfab**. |
+| **2. Coloring** | **Painted & Extracted in Blender:** The model was imported into **Blender**, each bone was painted with a distinct solid Hex color via `Texture Paint`, and the color-map texture (`color.png`) was extracted from it. | **التلوين والاستخراج (Blender):** تم إدخال المجسم إلى برنامج **Blender** وتلوين كل عظمة بلون مميز بألوان صلبة، ثم استخراج وتصدير خريطة الألوان (`color.png`) منه. |
+| **3. Code** | **Interactive Web Viewer (`Three.js`):** The web application reads `color.png` via raycast UV coordinates to identify bones, highlight only the selected bone with a custom GLSL shader, and smoothly focus the camera on both desktop and mobile. | **الكود التفاعلي (`Three.js`):** تم بناء الكود الحالي ليربط النقر على المجسم بخريطة الألوان عبر إحداثيات `UV`، فيلوّن العظمة المختارة فقط ويوجه الكاميرا نحوها بسلاسة على الكمبيوتر والموبايل. |
 
 ---
 
 ## 🛠️ Tech Stack | التقنيات المستخدمة
-* **3D Painting & Export:** [Blender](https://www.blender.org/) (Texture Paint & color-map export `color.png`)
+* **3D Model Source:** [Sketchfab](https://sketchfab.com/) (3D sheep skull base mesh)
+* **3D Painting & Color Extraction:** [Blender](https://www.blender.org/) (Texture Paint & exported `color.png` bone mask)
 * **3D Web Engine:** [Three.js](https://threejs.org/) (`WebGLRenderer`, `OrbitControls`, `GLTFLoader`, custom GLSL shader highlighting via `onBeforeCompile`)
 * **Color-Map UV Lookup:** Interactive pixel sampling on `color.png` mapped to 3D raycast UVs.
