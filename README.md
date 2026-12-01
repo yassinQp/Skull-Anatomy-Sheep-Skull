@@ -5,6 +5,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2ea44f?style=for-the-badge&logo=github)](https://yassinqp.github.io/Skull-Anatomy-Sheep-Skull/)
 ![Three.js](https://img.shields.io/badge/Built%20with-Three.js-000000?style=for-the-badge&logo=three.js)
+![Blender](https://img.shields.io/badge/Colored%20with-Blender-F5792A?style=for-the-badge&logo=blender&logoColor=white)
 ![Offline Ready](https://img.shields.io/badge/Mode-Online%20%26%20Offline-blue?style=for-the-badge)
 
 **Interactive 3D veterinary anatomy viewer for the sheep (*Ovis aries*) skull — built with Three.js.**  
@@ -39,6 +40,15 @@
 
 ---
 
+## 🎨 Bone Coloring & Export | تلوين العظام والتصدير
+
+| English | العربية |
+| :--- | :--- |
+| **Painted & Exported with Blender:** Each bone's color mask in `color.png` was manually painted and exported using **Blender** (Texture Paint with solid Hex colors), then mapped directly onto the original 3D skull via UV coordinates without baking. | **التلوين والتصدير عبر Blender:** تم تلوين كل عظمة بلون مميز وتصدير خريطة الألوان (`color.png`) باستخدام برنامج **Blender** (وضع `Texture Paint` بألوان صلبة)، ثم ربطها بالمجسم ثلاثي الأبعاد عبر إحداثيات `UV` بدون الحاجة إلى `Baking`. |
+
+---
+
 ## 🛠️ Tech Stack | التقنيات المستخدمة
-* **3D Engine:** [Three.js](https://threejs.org/) (`WebGLRenderer`, `OrbitControls`, `GLTFLoader`, custom GLSL shader highlighting via `onBeforeCompile`)
-* **Color-Map UV Lookup:** Interactive pixel sampling on `color.png` mapped to 3D raycast UVs without baking overhead.
+* **3D Painting & Export:** [Blender](https://www.blender.org/) (Texture Paint & color-map export `color.png`)
+* **3D Web Engine:** [Three.js](https://threejs.org/) (`WebGLRenderer`, `OrbitControls`, `GLTFLoader`, custom GLSL shader highlighting via `onBeforeCompile`)
+* **Color-Map UV Lookup:** Interactive pixel sampling on `color.png` mapped to 3D raycast UVs.
