@@ -8,40 +8,58 @@
   <script src="OrbitControls.js"></script>
   <script src="GLTFLoader.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    body {
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(15, 23, 42, 0.1);
+      --ink: #0f172a;
+      --muted: #64748b;
+      --accent: #1e293b;
+      --brand: #0284c7;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.1);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
       margin: 0;
+      width: 100%;
+      height: 100dvh;
       overflow: hidden;
       font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-      background: radial-gradient(circle at center, #f6f7f9 0%, #dfe4ea 100%);
-      color: #1e272e;
+      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eef2f7 55%, #dce4ee 100%);
+      color: var(--ink);
       user-select: none;
     }
-    canvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100dvh;
+      cursor: grab;
+      touch-action: none;
+    }
     canvas:active { cursor: grabbing; }
 
     #loading {
       position: fixed;
       inset: 0;
-      background: rgba(246, 247, 249, 0.94);
+      background: rgba(246, 248, 252, 0.96);
+      backdrop-filter: blur(8px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      z-index: 50;
-      font-size: 18px;
-      font-weight: bold;
+      gap: 14px;
+      z-index: 60;
+      font-size: 17px;
+      font-weight: 700;
       text-align: center;
-      padding: 20px;
+      padding: 24px;
     }
     .spinner {
-      width: 42px;
-      height: 42px;
-      border: 4px solid #d1d8e0;
-      border-top-color: #c0392b;
+      width: 44px;
+      height: 44px;
+      border: 4px solid #cbd5e1;
+      border-top-color: #0284c7;
       border-radius: 50%;
-      animation: spin 0.9s linear infinite;
+      animation: spin 0.85s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -49,100 +67,123 @@
       position: fixed;
       top: 16px;
       left: 16px;
-      max-width: calc(100vw - 320px);
+      max-width: calc(100vw - 332px);
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      z-index: 20;
-    }
-    @media (max-width: 720px) {
-      #toolbar { max-width: calc(100vw - 236px); }
-      #sidebar { width: 200px !important; }
+      padding: 6px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      z-index: 25;
     }
     .btn {
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid #d1d8e0;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 14px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      color: #2f3640;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-      transition: background 0.15s, border-color 0.15s;
+      color: var(--ink);
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
     }
-    .btn:hover { background: #ffffff; border-color: #8395a7; }
-    .btn.active { background: #2c3e50; color: #ffffff; border-color: #2c3e50; }
+    .btn:hover { background: rgba(15, 23, 42, 0.06); }
+    .btn:active { transform: scale(0.97); }
+    .btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
+    }
+
+    #mobileBonesBtn { display: none; }
 
     #sidebar {
       position: fixed;
       top: 16px;
       right: 16px;
-      width: 280px;
-      max-height: calc(100vh - 32px);
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid #d1d8e0;
-      border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-      z-index: 20;
+      width: 292px;
+      max-height: calc(100dvh - 32px);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      z-index: 30;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: max-height 0.25s ease, transform 0.25s ease, opacity 0.2s ease;
     }
     #sidebarHeader {
       padding: 12px 14px;
-      border-bottom: 1px solid #ecf0f1;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-weight: 700;
-      font-size: 15px;
     }
+    .brand-ar { font-size: 14px; color: var(--ink); line-height: 1.3; }
+    .brand-en { font-size: 11px; color: var(--muted); direction: ltr; text-align: right; font-weight: 600; }
     #togglePanelBtn {
-      background: transparent;
-      border: 1px solid #d1d8e0;
-      border-radius: 6px;
-      padding: 3px 8px;
+      background: rgba(15, 23, 42, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 5px 10px;
       cursor: pointer;
       font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      flex-shrink: 0;
     }
+    #togglePanelBtn:hover { background: rgba(15, 23, 42, 0.1); }
     #boneList {
       overflow-y: auto;
-      padding: 8px 10px 12px;
+      padding: 8px 10px 14px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
     }
     #sidebar.collapsed #boneList { display: none; }
+    #sidebar.collapsed #sidebarHeader { border-bottom: none; }
+
     .group-title {
       font-size: 13px;
       font-weight: 800;
-      color: #2c3e50;
+      color: var(--accent);
       margin: 12px 4px 4px;
       padding-bottom: 4px;
-      border-bottom: 1px solid #ecf0f1;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     }
+    .group-title:first-child { margin-top: 4px; }
     .subgroup-title {
       font-size: 11px;
       font-weight: 700;
-      color: #636e72;
+      color: var(--muted);
       margin: 8px 6px 4px;
     }
     .bone-item {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       width: 100%;
       text-align: right;
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 7px;
-      padding: 6px 8px;
+      border-radius: 9px;
+      padding: 7px 9px;
       cursor: pointer;
       font-size: 13px;
-      color: #222f3e;
+      color: var(--ink);
+      transition: background 0.12s, border-color 0.12s;
     }
-    .bone-item:hover { background: #f1f2f6; }
+    .bone-item:hover { background: rgba(15, 23, 42, 0.05); }
     .bone-item.selected {
-      background: #eaf2f8;
-      border-color: #3498db;
+      background: rgba(2, 132, 199, 0.12);
+      border-color: rgba(2, 132, 199, 0.45);
       font-weight: 700;
     }
     .swatch {
@@ -156,46 +197,100 @@
     .tag {
       margin-right: auto;
       font-size: 11px;
-      color: #8395a7;
+      color: var(--muted);
     }
 
     #nameBox {
       position: fixed;
-      bottom: 28px;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(30, 39, 46, 0.94);
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      padding: 12px 22px;
-      border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      padding: 11px 20px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.28);
       z-index: 25;
       display: none;
       align-items: center;
       gap: 12px;
-      min-width: 240px;
+      max-width: calc(100vw - 32px);
       justify-content: center;
     }
     #nameColorDot {
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       border: 2px solid #fff;
       flex-shrink: 0;
     }
-    #nameMain { font-size: 19px; font-weight: 700; }
-    #nameSub { font-size: 12px; color: #d2dae2; margin-top: 2px; text-align: center; }
+    #nameMain { font-size: 17px; font-weight: 700; line-height: 1.25; }
+    #nameSub { font-size: 12px; color: #cbd5e1; margin-top: 2px; text-align: center; }
 
     #hint {
       position: fixed;
-      bottom: 14px;
-      right: 16px;
+      bottom: 16px;
+      left: 16px;
       font-size: 12px;
-      color: #576574;
-      background: rgba(255, 255, 255, 0.8);
-      padding: 6px 10px;
-      border-radius: 8px;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--glass-border);
+      padding: 6px 12px;
+      border-radius: 10px;
       z-index: 15;
+    }
+
+    /* تنسيق الموبايل والشاشات الصغيرة: ترك أكبر مساحة ممكنة للجمجمة */
+    @media (max-width: 768px) {
+      #toolbar {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        max-width: none;
+        width: calc(100vw - 20px);
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 5px;
+        gap: 5px;
+        border-radius: 999px;
+        justify-content: space-between;
+      }
+      #toolbar::-webkit-scrollbar { display: none; }
+      .btn {
+        padding: 7px 10px;
+        font-size: 12px;
+        border-radius: 999px;
+        flex: 0 0 auto;
+      }
+      #mobileBonesBtn { display: inline-flex; align-items: center; gap: 4px; }
+
+      #sidebar {
+        top: auto;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-height: 48dvh;
+        border-radius: 18px;
+        z-index: 40;
+      }
+      #sidebar.collapsed {
+        display: none;
+      }
+      #hint { display: none; }
+
+      #nameBox {
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        padding: 9px 15px;
+        border-radius: 12px;
+        max-width: calc(100vw - 24px);
+      }
+      #nameMain { font-size: 15px; }
+      #nameSub { font-size: 11px; }
     }
   </style>
 </head>
@@ -206,17 +301,18 @@
   </div>
 
   <div id="toolbar">
+    <button class="btn" id="mobileBonesBtn">العظام</button>
     <button class="btn" id="clearBtn">إلغاء التحديد</button>
-    <button class="btn" id="allColorsBtn">معاينة كل الألوان</button>
-    <button class="btn active" id="rotateBtn">تدوير تلقائي: مفتوح</button>
-    <button class="btn" id="resetCamBtn">إعادة ضبط العرض</button>
+    <button class="btn" id="allColorsBtn">كل الألوان</button>
+    <button class="btn active" id="rotateBtn">تدوير: مفتوح</button>
+    <button class="btn" id="resetCamBtn">إعادة العرض</button>
   </div>
 
   <aside id="sidebar">
     <div id="sidebarHeader">
       <div>
-        <div style="font-size:14px;">تشريح جمجمة الخروف</div>
-        <div style="font-size:11px;color:#576574;direction:ltr;text-align:right;">Skull Anatomy - Skull of Sheep</div>
+        <div class="brand-ar">تشريح جمجمة الخروف</div>
+        <div class="brand-en">Skull Anatomy - Skull of Sheep</div>
       </div>
       <button id="togglePanelBtn">طي</button>
     </div>
@@ -231,7 +327,7 @@
     </div>
   </div>
 
-  <div id="hint">اضغط على أي عظمة لتلوينها وعرض اسمها • اسحب للدوران • عجلة الفأرة للتكبير</div>
+  <div id="hint">اضغط على أي عظمة لتلوينها والانتقال إليها • اسحب للدوران • عجلة الفأرة للتكبير</div>
 
   <script>
     const BONES = [
@@ -377,10 +473,23 @@
       }
     }
 
+    const sidebarEl = document.getElementById('sidebar');
+    const togglePanelBtn = document.getElementById('togglePanelBtn');
+    const mobileBonesBtn = document.getElementById('mobileBonesBtn');
+    const isMobile = () => window.innerWidth <= 768;
+
+    function setSidebarOpen(open) {
+      sidebarEl.classList.toggle('collapsed', !open);
+      togglePanelBtn.textContent = open ? (isMobile() ? 'إغلاق' : 'طي') : 'فتح';
+      mobileBonesBtn.classList.toggle('active', open);
+    }
+
+    setSidebarOpen(!isMobile());
+
     function setAutoRotate(enabled) {
       controls.autoRotate = enabled;
       rotateBtn.classList.toggle('active', enabled);
-      rotateBtn.textContent = 'تدوير تلقائي: ' + (enabled ? 'مفتوح' : 'مغلق');
+      rotateBtn.textContent = 'تدوير: ' + (enabled ? 'مفتوح' : 'مغلق');
     }
 
     let skullRoot = null;
@@ -388,10 +497,16 @@
     let defaultCamPos = new THREE.Vector3(0, 0, 1);
     let camAnim = null;
 
+    function updateDefaultCamPos() {
+      const distMult = camera.aspect < 1 ? 1.38 : 0.95;
+      defaultCamPos.set(0, skullSize * 0.15, skullSize * distMult);
+    }
+
     controls.addEventListener('start', () => { camAnim = null; });
 
     function resetCamera() {
       camAnim = null;
+      updateDefaultCamPos();
       camera.position.copy(defaultCamPos);
       controls.target.set(0, 0, 0);
       controls.update();
@@ -488,7 +603,8 @@
       if (!targetFocus) return;
 
       const endTarget = targetFocus.center.clone();
-      const endPos = targetFocus.center.clone().addScaledVector(targetFocus.dir, skullSize * 0.56);
+      const focusDist = skullSize * (camera.aspect < 1 ? 0.82 : 0.56);
+      const endPos = targetFocus.center.clone().addScaledVector(targetFocus.dir, focusDist);
       camAnim = {
         startTime: performance.now(),
         duration: 650,
@@ -524,6 +640,7 @@
       nameSub.textContent = bone.group + ' • ' + bone.type + (bone.painted ? '' : ' (لم تُلوّن في الخريطة بعد)');
       nameBox.style.display = 'flex';
 
+      if (isMobile()) setSidebarOpen(false);
       focusOnBone(bone, clickedPoint);
     }
 
@@ -535,16 +652,18 @@
         uniforms.uMode.value = 2.0;
         allColorsBtn.classList.add('active');
       }
+      if (isMobile()) setSidebarOpen(false);
     });
 
     rotateBtn.addEventListener('click', () => {
       setAutoRotate(!controls.autoRotate);
     });
 
-    document.getElementById('togglePanelBtn').addEventListener('click', (e) => {
-      const sidebar = document.getElementById('sidebar');
-      const collapsed = sidebar.classList.toggle('collapsed');
-      e.target.textContent = collapsed ? 'فتح' : 'طي';
+    togglePanelBtn.addEventListener('click', () => {
+      setSidebarOpen(sidebarEl.classList.contains('collapsed'));
+    });
+    mobileBonesBtn.addEventListener('click', () => {
+      setSidebarOpen(sidebarEl.classList.contains('collapsed'));
     });
 
     function setupSkullScene(gltf) {
@@ -555,7 +674,7 @@
       skullSize = box.getSize(new THREE.Vector3()).length();
       skullRoot.position.sub(center);
 
-      defaultCamPos.set(0, skullSize * 0.15, skullSize * 0.95);
+      updateDefaultCamPos();
       camera.near = skullSize * 0.001;
       camera.far = skullSize * 20;
       camera.updateProjectionMatrix();
@@ -728,7 +847,13 @@
       selectBone(best, hits[0].point);
     });
 
+    let wasMobile = isMobile();
     window.addEventListener('resize', () => {
+      const nowMobile = isMobile();
+      if (nowMobile !== wasMobile) {
+        wasMobile = nowMobile;
+        setSidebarOpen(!nowMobile);
+      }
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
