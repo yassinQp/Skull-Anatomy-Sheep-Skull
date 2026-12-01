@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skull Anatomy - Skull of Sheep | تشريح جمجمة الخروف</title>
+  <script src="three.min.js"></script>
+  <script src="OrbitControls.js"></script>
+  <script src="GLTFLoader.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: radial-gradient(circle at center, #f6f7f9 0%, #dfe4ea 100%);
+      color: #1e272e;
+      user-select: none;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      background: rgba(246, 247, 249, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      z-index: 50;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      padding: 20px;
+    }
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid #d1d8e0;
+      border-top-color: #c0392b;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #toolbar {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      max-width: calc(100vw - 320px);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      z-index: 20;
+    }
+    @media (max-width: 720px) {
+      #toolbar { max-width: calc(100vw - 236px); }
+      #sidebar { width: 200px !important; }
+    }
+    .btn {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #d1d8e0;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #2f3640;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: #ffffff; border-color: #8395a7; }
+    .btn.active { background: #2c3e50; color: #ffffff; border-color: #2c3e50; }
+
+    #sidebar {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 280px;
+      max-height: calc(100vh - 32px);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #d1d8e0;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebarHeader {
+      padding: 12px 14px;
+      border-bottom: 1px solid #ecf0f1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    #togglePanelBtn {
+      background: transparent;
+      border: 1px solid #d1d8e0;
+      border-radius: 6px;
+      padding: 3px 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    #boneList {
+      overflow-y: auto;
+      padding: 8px 10px 12px;
+    }
+    #sidebar.collapsed #boneList { display: none; }
+    .group-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #2c3e50;
+      margin: 12px 4px 4px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #ecf0f1;
+    }
+    .subgroup-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #636e72;
+      margin: 8px 6px 4px;
+    }
+    .bone-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: right;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 6px 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #222f3e;
+    }
+    .bone-item:hover { background: #f1f2f6; }
+    .bone-item.selected {
+      background: #eaf2f8;
+      border-color: #3498db;
+      font-weight: 700;
+    }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+    .bone-item.unpainted { opacity: 0.55; }
+    .tag {
+      margin-right: auto;
+      font-size: 11px;
+      color: #8395a7;
+    }
+
+    #nameBox {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(30, 39, 46, 0.94);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      z-index: 25;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      min-width: 240px;
+      justify-content: center;
+    }
+    #nameColorDot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      flex-shrink: 0;
+    }
+    #nameMain { font-size: 19px; font-weight: 700; }
+    #nameSub { font-size: 12px; color: #d2dae2; margin-top: 2px; text-align: center; }
+
+    #hint {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      font-size: 12px;
+      color: #576574;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 6px 10px;
+      border-radius: 8px;
+      z-index: 15;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">
+    <div class="spinner"></div>
+    <div id="loadingText">جاري تحميل جمجمة الخروف ثلاثية الأبعاد...</div>
+  </div>
+
+  <div id="toolbar">
+    <button class="btn" id="clearBtn">إلغاء التحديد</button>
+    <button class="btn" id="allColorsBtn">معاينة كل الألوان</button>
+    <button class="btn active" id="rotateBtn">تدوير تلقائي: مفتوح</button>
+    <button class="btn" id="resetCamBtn">إعادة ضبط العرض</button>
+  </div>
+
+  <aside id="sidebar">
+    <div id="sidebarHeader">
+      <div>
+        <div style="font-size:14px;">تشريح جمجمة الخروف</div>
+        <div style="font-size:11px;color:#576574;direction:ltr;text-align:right;">Skull Anatomy - Skull of Sheep</div>
+      </div>
+      <button id="togglePanelBtn">طي</button>
+    </div>
+    <div id="boneList"></div>
+  </aside>
+
+  <div id="nameBox">
+    <span id="nameColorDot"></span>
+    <div>
+      <div id="nameMain"></div>
+      <div id="nameSub"></div>
+    </div>
+  </div>
+
+  <div id="hint">اضغط على أي عظمة لتلوينها وعرض اسمها • اسحب للدوران • عجلة الفأرة للتكبير</div>
+
+  <script>
+    const BONES = [
+      // عظام القحف - المفردة
+      { name: 'Occipital - القفوي', group: 'عظام القحف (Cranium)', subgroup: 'العظام المفردة', type: 'مفردة', midline: true, hex: '#800080', painted: true },
+      { name: 'Sphenoid - الوتدي', group: 'عظام القحف (Cranium)', subgroup: 'العظام المفردة', type: 'مفردة (داخلية)', midline: true, hex: '#008080', painted: false },
+      { name: 'Ethmoid - الغربالي', group: 'عظام القحف (Cranium)', subgroup: 'العظام المفردة', type: 'مفردة (داخلية)', midline: true, hex: '#DAA520', painted: false },
+
+      // عظام القحف - المزدوجة (الثنائية)
+      { name: 'Interparietal - بين الجداريتين', group: 'عظام القحف (Cranium)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#808080', painted: false },
+      { name: 'Parietal - الجداري', group: 'عظام القحف (Cranium)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#FFFF00', painted: true },
+      { name: 'Frontal - الجبهي', group: 'عظام القحف (Cranium)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: true, hex: '#00FF00', painted: true },
+      { name: 'Temporal - الصدغي', group: 'عظام القحف (Cranium)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#FF8000', painted: true },
+
+      // عظام الوجه - المفردة
+      { name: 'Mandible - الفك السفلي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المفردة', type: 'مفردة', midline: false, hex: '#FF0000', painted: true },
+      { name: 'Vomer - الميكعة', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المفردة', type: 'مفردة (داخلية)', midline: true, hex: '#006400', painted: false },
+      { name: 'Hyoid - اللامي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المفردة', type: 'مفردة (خلفية)', midline: true, hex: '#6495ED', painted: false },
+
+      // عظام الوجه - المزدوجة (الثنائية)
+      { name: 'Maxilla - الفك العلوي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#0000FF', painted: true },
+      { name: 'Premaxilla - ما قبل الفك العلوي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: true, hex: '#808000', painted: true },
+      { name: 'Nasal - الأنفي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: true, hex: '#00FFFF', painted: true },
+      { name: 'Malar - الوجني', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#8B4513', painted: true },
+      { name: 'Lacrimal - الدمعي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#FF69B4', painted: false },
+      { name: 'Palatine - الحنكي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة (داخلية)', midline: false, hex: '#000080', painted: false },
+      { name: 'Pterygoid - الجناحي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة (داخلية)', midline: false, hex: '#800000', painted: false },
+      { name: 'Dorsal turbinate - القرينة الظهرية', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة (داخلية)', midline: false, hex: '#FF00FF', painted: false },
+      { name: 'Ventral turbinate - القرينة البطنية', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة (داخلية)', midline: false, hex: '#4B0082', painted: false }
+    ].map((b) => {
+      const n = parseInt(b.hex.slice(1), 16);
+      return { ...b, r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    });
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('تعذر تحميل الملف: ' + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    function dataUriToArrayBuffer(dataUri) {
+      const base64 = dataUri.slice(dataUri.indexOf(',') + 1);
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.01, 2000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 1.5;
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xbbbbcc, 0.9));
+    const dir1 = new THREE.DirectionalLight(0xffffff, 0.85);
+    dir1.position.set(2, 3, 2);
+    scene.add(dir1);
+    const dir2 = new THREE.DirectionalLight(0xffffff, 0.45);
+    dir2.position.set(-2, -1, -2);
+    scene.add(dir2);
+
+    const uniforms = {
+      uColorMap: { value: null },
+      uSelectedColor: { value: new THREE.Vector3(-1, -1, -1) },
+      uMode: { value: 0.0 }
+    };
+
+    const colorCanvas = document.createElement('canvas');
+    const colorCtx = colorCanvas.getContext('2d', { willReadFrequently: true });
+
+    function setColorMapSource(src) {
+      return new Promise((resolve, reject) => {
+        const colorImg = new Image();
+        colorImg.onload = () => {
+          colorCanvas.width = colorImg.width;
+          colorCanvas.height = colorImg.height;
+          colorCtx.drawImage(colorImg, 0, 0);
+          const tex = new THREE.Texture(colorImg);
+          tex.flipY = false;
+          tex.minFilter = THREE.NearestFilter;
+          tex.magFilter = THREE.NearestFilter;
+          tex.generateMipmaps = false;
+          tex.needsUpdate = true;
+          uniforms.uColorMap.value = tex;
+          resolve();
+        };
+        colorImg.onerror = () => reject(new Error('تعذر تحميل خريطة الألوان'));
+        colorImg.src = src;
+      });
+    }
+
+    const nameBox = document.getElementById('nameBox');
+    const nameColorDot = document.getElementById('nameColorDot');
+    const nameMain = document.getElementById('nameMain');
+    const nameSub = document.getElementById('nameSub');
+    const allColorsBtn = document.getElementById('allColorsBtn');
+    const rotateBtn = document.getElementById('rotateBtn');
+    const loadingEl = document.getElementById('loading');
+    const loadingText = document.getElementById('loadingText');
+
+    // بناء القائمة الجانبية مقسمة إلى (القحف / الوجه) ثم (المفردة / المزدوجة)
+    const boneListEl = document.getElementById('boneList');
+    const itemButtons = new Map();
+    const groups = [...new Set(BONES.map(b => b.group))];
+    for (const g of groups) {
+      const title = document.createElement('div');
+      title.className = 'group-title';
+      title.textContent = g;
+      boneListEl.appendChild(title);
+
+      const groupBones = BONES.filter(b => b.group === g);
+      const subgroups = [...new Set(groupBones.map(b => b.subgroup))];
+      for (const sg of subgroups) {
+        const subTitle = document.createElement('div');
+        subTitle.className = 'subgroup-title';
+        subTitle.textContent = sg;
+        boneListEl.appendChild(subTitle);
+
+        for (const bone of groupBones.filter(b => b.subgroup === sg)) {
+          const btn = document.createElement('button');
+          btn.className = 'bone-item' + (bone.painted ? '' : ' unpainted');
+          btn.innerHTML =
+            '<span class="swatch" style="background:' + bone.hex + '"></span>' +
+            '<span>' + bone.name + '</span>' +
+            (bone.painted ? '' : '<span class="tag">غير ملوّنة</span>');
+          btn.addEventListener('click', () => selectBone(bone));
+          boneListEl.appendChild(btn);
+          itemButtons.set(bone.name, btn);
+        }
+      }
+    }
+
+    function setAutoRotate(enabled) {
+      controls.autoRotate = enabled;
+      rotateBtn.classList.toggle('active', enabled);
+      rotateBtn.textContent = 'تدوير تلقائي: ' + (enabled ? 'مفتوح' : 'مغلق');
+    }
+
+    let skullRoot = null;
+    let skullSize = 1;
+    let defaultCamPos = new THREE.Vector3(0, 0, 1);
+    let camAnim = null;
+
+    controls.addEventListener('start', () => { camAnim = null; });
+
+    function resetCamera() {
+      camAnim = null;
+      camera.position.copy(defaultCamPos);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    }
+    document.getElementById('resetCamBtn').addEventListener('click', resetCamera);
+
+    function computeBoneFocusData() {
+      if (!skullRoot || !colorCanvas.width) return;
+      skullRoot.updateMatrixWorld(true);
+      const cw = colorCanvas.width, ch = colorCanvas.height;
+      const imgData = colorCtx.getImageData(0, 0, cw, ch).data;
+
+      const acc = new Map();
+      const makeBucket = () => ({ n: 0, p: new THREE.Vector3(), d: new THREE.Vector3() });
+      BONES.forEach((b) => acc.set(b, { all: makeBucket(), pos: makeBucket(), neg: makeBucket() }));
+
+      const vPos = new THREE.Vector3();
+      const vNorm = new THREE.Vector3();
+      const normMat = new THREE.Matrix3();
+
+      skullRoot.traverse((obj) => {
+        if (!obj.isMesh || !obj.geometry) return;
+        const posAttr = obj.geometry.attributes.position;
+        const normAttr = obj.geometry.attributes.normal;
+        const uvAttr = obj.geometry.attributes.uv;
+        if (!posAttr || !uvAttr) return;
+
+        normMat.getNormalMatrix(obj.matrixWorld);
+        const step = 20;
+        for (let i = 0; i < posAttr.count; i += step) {
+          const u = uvAttr.getX(i), v = uvAttr.getY(i);
+          const px = Math.min(cw - 1, Math.max(0, Math.floor(u * cw)));
+          const py = Math.min(ch - 1, Math.max(0, Math.floor(v * ch)));
+          const idx = (py * cw + px) * 4;
+          const r = imgData[idx], g = imgData[idx + 1], b = imgData[idx + 2];
+
+          let match = null, bestDist = Infinity;
+          for (const bone of BONES) {
+            const d = Math.hypot(r - bone.r, g - bone.g, b - bone.b);
+            if (d < 45 && d < bestDist) { match = bone; bestDist = d; }
+          }
+          if (!match) continue;
+
+          vPos.fromBufferAttribute(posAttr, i).applyMatrix4(obj.matrixWorld);
+          if (normAttr) {
+            vNorm.fromBufferAttribute(normAttr, i).applyMatrix3(normMat).normalize();
+          } else {
+            vNorm.copy(vPos).normalize();
+          }
+
+          const entry = acc.get(match);
+          const addTo = (bucket) => {
+            bucket.n++;
+            bucket.p.add(vPos);
+            bucket.d.add(vNorm);
+          };
+          addTo(entry.all);
+          addTo(vPos.z >= 0 ? entry.pos : entry.neg);
+        }
+      });
+
+      const finalize = (bucket) => {
+        if (bucket.n < 3) return null;
+        const center = bucket.p.divideScalar(bucket.n);
+        const dir = bucket.d.clone();
+        if (dir.lengthSq() < 1e-6) dir.copy(center);
+        dir.normalize();
+        if (dir.y < -0.15) {
+          dir.y = -0.15;
+          dir.normalize();
+        }
+        return { center, dir };
+      };
+
+      for (const bone of BONES) {
+        const entry = acc.get(bone);
+        bone.focus = {
+          all: finalize(entry.all),
+          pos: finalize(entry.pos),
+          neg: finalize(entry.neg)
+        };
+      }
+    }
+
+    function focusOnBone(bone, clickedPoint) {
+      if (!bone || !bone.focus) return;
+      let targetFocus = null;
+      if (bone.midline) {
+        targetFocus = bone.focus.all || bone.focus.pos || bone.focus.neg;
+      } else {
+        const preferPos = clickedPoint ? (clickedPoint.z >= 0) : (camera.position.z >= 0);
+        targetFocus = (preferPos ? bone.focus.pos : bone.focus.neg) || bone.focus.all;
+      }
+      if (!targetFocus) return;
+
+      const endTarget = targetFocus.center.clone();
+      const endPos = targetFocus.center.clone().addScaledVector(targetFocus.dir, skullSize * 0.56);
+      camAnim = {
+        startTime: performance.now(),
+        duration: 650,
+        startPos: camera.position.clone(),
+        endPos,
+        startTarget: controls.target.clone(),
+        endTarget
+      };
+    }
+
+    function selectBone(bone, clickedPoint) {
+      itemButtons.forEach((btn) => btn.classList.remove('selected'));
+      allColorsBtn.classList.remove('active');
+
+      if (!bone) {
+        uniforms.uMode.value = 0.0;
+        nameBox.style.display = 'none';
+        return;
+      }
+
+      setAutoRotate(false);
+      uniforms.uSelectedColor.value.set(bone.r / 255, bone.g / 255, bone.b / 255);
+      uniforms.uMode.value = 1.0;
+
+      const btn = itemButtons.get(bone.name);
+      if (btn) {
+        btn.classList.add('selected');
+        btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+
+      nameColorDot.style.background = bone.hex;
+      nameMain.textContent = bone.name;
+      nameSub.textContent = bone.group + ' • ' + bone.type + (bone.painted ? '' : ' (لم تُلوّن في الخريطة بعد)');
+      nameBox.style.display = 'flex';
+
+      focusOnBone(bone, clickedPoint);
+    }
+
+    document.getElementById('clearBtn').addEventListener('click', () => selectBone(null));
+    allColorsBtn.addEventListener('click', () => {
+      const active = uniforms.uMode.value === 2.0;
+      selectBone(null);
+      if (!active) {
+        uniforms.uMode.value = 2.0;
+        allColorsBtn.classList.add('active');
+      }
+    });
+
+    rotateBtn.addEventListener('click', () => {
+      setAutoRotate(!controls.autoRotate);
+    });
+
+    document.getElementById('togglePanelBtn').addEventListener('click', (e) => {
+      const sidebar = document.getElementById('sidebar');
+      const collapsed = sidebar.classList.toggle('collapsed');
+      e.target.textContent = collapsed ? 'فتح' : 'طي';
+    });
+
+    function setupSkullScene(gltf) {
+      skullRoot = gltf.scene;
+
+      const box = new THREE.Box3().setFromObject(skullRoot);
+      const center = box.getCenter(new THREE.Vector3());
+      skullSize = box.getSize(new THREE.Vector3()).length();
+      skullRoot.position.sub(center);
+
+      defaultCamPos.set(0, skullSize * 0.15, skullSize * 0.95);
+      camera.near = skullSize * 0.001;
+      camera.far = skullSize * 20;
+      camera.updateProjectionMatrix();
+      resetCamera();
+
+      computeBoneFocusData();
+
+      skullRoot.traverse((obj) => {
+        if (!obj.isMesh || !obj.material) return;
+        obj.material.onBeforeCompile = (shader) => {
+          shader.uniforms.uColorMap = uniforms.uColorMap;
+          shader.uniforms.uSelectedColor = uniforms.uSelectedColor;
+          shader.uniforms.uMode = uniforms.uMode;
+
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec2 vBoneUv;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBoneUv = uv;');
+
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', `
+              #include <common>
+              uniform sampler2D uColorMap;
+              uniform vec3 uSelectedColor;
+              uniform float uMode;
+              varying vec2 vBoneUv;
+            `)
+            .replace('#include <map_fragment>', `
+              #include <map_fragment>
+              if (uMode > 0.5) {
+                vec3 maskCol = texture2D(uColorMap, vBoneUv).rgb;
+                if (uMode > 1.5) {
+                  vec3 maskLinear = pow(maskCol, vec3(2.2));
+                  diffuseColor.rgb = mix(diffuseColor.rgb, maskLinear, 0.65);
+                } else if (distance(maskCol, uSelectedColor) < 0.16) {
+                  vec3 selLinear = pow(uSelectedColor, vec3(2.2));
+                  diffuseColor.rgb = mix(diffuseColor.rgb, selLinear, 0.78);
+                }
+              }
+            `);
+        };
+        obj.material.needsUpdate = true;
+      });
+
+      scene.add(skullRoot);
+      loadingEl.style.display = 'none';
+    }
+
+    async function initApp() {
+      const loader = new THREE.GLTFLoader();
+      const isLocalFile = window.location.protocol === 'file:';
+
+      if (isLocalFile) {
+        // وضع التشغيل المحلي المباشر (file://): تحميل ملفات البيانات JS لتجنب قيود CORS
+        loadingText.textContent = 'جاري تحميل بيانات الجمجمة محليًا...';
+        await Promise.all([loadScript('skull-data.js'), loadScript('color-map-data.js')]);
+        await setColorMapSource(window.COLOR_MAP_DATA);
+        const buffer = dataUriToArrayBuffer(window.SKULL_DATA);
+        await new Promise((resolve, reject) => {
+          loader.parse(buffer, '', (gltf) => { setupSkullScene(gltf); resolve(); }, reject);
+        });
+        return;
+      }
+
+      // وضع الإنترنت أو الخادم (http/https): دعم الأجزاء المقسّمة أو ملف glb المباشر
+      try {
+        await setColorMapSource('color.png');
+        const partsRes = await fetch('model-parts.json').catch(() => null);
+        if (partsRes && partsRes.ok) {
+          const manifest = await partsRes.json();
+          const totalBytes = manifest.totalBytes || 0;
+          let loadedBytes = 0;
+          const buffers = await Promise.all(
+            manifest.parts.map(async (partUrl) => {
+              const res = await fetch(partUrl);
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              const reader = res.body && res.body.getReader ? res.body.getReader() : null;
+              if (!reader) {
+                const ab = await res.arrayBuffer();
+                loadedBytes += ab.byteLength;
+                if (totalBytes > 0) loadingText.textContent = 'جاري تحميل المجسم (' + Math.min(99, Math.round((loadedBytes / totalBytes) * 100)) + '%)...';
+                return new Uint8Array(ab);
+              }
+              const chunks = [];
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                chunks.push(value);
+                loadedBytes += value.byteLength;
+                if (totalBytes > 0) loadingText.textContent = 'جاري تحميل المجسم (' + Math.min(99, Math.round((loadedBytes / totalBytes) * 100)) + '%)...';
+              }
+              const partLen = chunks.reduce((s, c) => s + c.byteLength, 0);
+              const mergedPart = new Uint8Array(partLen);
+              let off = 0;
+              for (const c of chunks) { mergedPart.set(c, off); off += c.byteLength; }
+              return mergedPart;
+            })
+          );
+          const fullLen = buffers.reduce((s, b) => s + b.byteLength, 0);
+          const combined = new Uint8Array(fullLen);
+          let offset = 0;
+          for (const b of buffers) { combined.set(b, offset); offset += b.byteLength; }
+          loadingText.textContent = 'جاري تجهيز المجسم ثلاثي الأبعاد...';
+          await new Promise((resolve, reject) => {
+            loader.parse(combined.buffer, '', (gltf) => { setupSkullScene(gltf); resolve(); }, reject);
+          });
+          return;
+        }
+
+        await new Promise((resolve, reject) => {
+          loader.load(
+            'sheep_skull.glb',
+            (gltf) => { setupSkullScene(gltf); resolve(); },
+            (xhr) => {
+              if (xhr.total > 0) {
+                const pct = Math.round((xhr.loaded / xhr.total) * 100);
+                loadingText.textContent = 'جاري تحميل المجسم (' + pct + '%)...';
+              }
+            },
+            reject
+          );
+        });
+      } catch (httpErr) {
+        // خطة بديلة إذا لم تتوفر الملفات الثنائية وُرفعت ملفات JS فقط
+        loadingText.textContent = 'جاري التحميل من ملفات البيانات الاحتياطية...';
+        await Promise.all([loadScript('skull-data.js'), loadScript('color-map-data.js')]);
+        await setColorMapSource(window.COLOR_MAP_DATA);
+        const buffer = dataUriToArrayBuffer(window.SKULL_DATA);
+        await new Promise((resolve, reject) => {
+          loader.parse(buffer, '', (gltf) => { setupSkullScene(gltf); resolve(); }, reject);
+        });
+      }
+    }
+
+    setTimeout(() => {
+      initApp().catch((err) => {
+        loadingText.textContent = 'تعذر تحميل المجسم: ' + (err && err.message ? err.message : err);
+      });
+    }, 50);
+
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    let downX = 0, downY = 0;
+
+    renderer.domElement.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.abs(e.clientX - downX) > 5 || Math.abs(e.clientY - downY) > 5) return;
+      if (!skullRoot || !colorCanvas.width) return;
+
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+
+      const hits = raycaster.intersectObject(skullRoot, true);
+      if (!hits.length || !hits[0].uv) {
+        selectBone(null);
+        return;
+      }
+
+      const uv = hits[0].uv;
+      const px = Math.min(colorCanvas.width - 1, Math.max(0, Math.floor(uv.x * colorCanvas.width)));
+      const py = Math.min(colorCanvas.height - 1, Math.max(0, Math.floor(uv.y * colorCanvas.height)));
+      const [r, g, b] = colorCtx.getImageData(px, py, 1, 1).data;
+
+      let best = null, bestDist = Infinity;
+      for (const bone of BONES) {
+        const d = Math.hypot(r - bone.r, g - bone.g, b - bone.b);
+        if (d < 45 && d < bestDist) { best = bone; bestDist = d; }
+      }
+
+      selectBone(best, hits[0].point);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (camAnim) {
+        const t = Math.min(1, (performance.now() - camAnim.startTime) / camAnim.duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+        if (t >= 1) camAnim = null;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

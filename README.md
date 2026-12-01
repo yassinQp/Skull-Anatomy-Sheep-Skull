@@ -1,0 +1,44 @@
+<div align="center">
+
+# 🐑 Skull Anatomy - Skull of Sheep
+### تشريح جمجمة الخروف ثلاثي الأبعاد
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2ea44f?style=for-the-badge&logo=github)](https://yassinqp.github.io/Skull-Anatomy-Sheep-Skull/)
+![Three.js](https://img.shields.io/badge/Built%20with-Three.js-000000?style=for-the-badge&logo=three.js)
+![Offline Ready](https://img.shields.io/badge/Mode-Online%20%26%20Offline-blue?style=for-the-badge)
+
+**Interactive 3D veterinary anatomy viewer for the sheep (*Ovis aries*) skull — built with Three.js.**  
+**عارض تشريحي تفاعلي ثلاثي الأبعاد لجمجمة الخروف — يعمل عبر الإنترنت ومحليًا بدون إنترنت.**
+
+[🌐 **Open Interactive 3D Viewer | افتح العارض التفاعلي**](https://yassinqp.github.io/Skull-Anatomy-Sheep-Skull/)
+
+</div>
+
+---
+
+## ✨ Features | المميزات
+
+| English | العربية |
+| :--- | :--- |
+| **Click-to-Identify Bones:** Click any bone on the 3D skull or from the sidebar to highlight **only that bone** while keeping the rest of the skull natural. | **تحديد فوري للعظام:** اضغط على أي عظمة على المجسم أو من القائمة الجانبية لتتلوّن **تلك العظمة وحدها** مع بقاء باقي الجمجمة بلونها الطبيعي. |
+| **Smooth Camera Auto-Focus:** Automatically stops auto-rotation and glides the camera smoothly to frame the selected bone. | **انتقال تلقائي لموقع العظمة:** يتوقف التدوير التلقائي وتتحرك الكاميرا بسلاسة لتوجيه العرض مباشرة نحو العظمة المختارة. |
+| **Anatomical Classification:** Organized into **Cranium** and **Facial Bones**, subdivided into **Single** and **Paired** bones. | **تصنيف تشريحي منظم:** قائمة مقسمة إلى **عظام القحف** و**عظام الوجه**، مع تقسيم كل قسم إلى **العظام المفردة** و**العظام المزدوجة (الثنائية)**. |
+| **Dual Mode (Online + Offline):** Streams split GLB chunks over HTTPS and runs locally from bundled Base64 JS via `file://`. | **تشغيل مزدوج:** يعمل عبر الإنترنت بتحميل سريع للأجزاء، ويعمل محليًا بدون خادم أو إنترنت. |
+
+---
+
+## 🦴 Covered Bones | العظام المشمولة
+
+### Cranium | عظام القحف
+* **Single (العظام المفردة):** `Occipital - القفوي`, `Sphenoid - الوتدي`, `Ethmoid - الغربالي`
+* **Paired (العظام المزدوجة / الثنائية):** `Interparietal - بين الجداريتين`, `Parietal - الجداري`, `Frontal - الجبهي`, `Temporal - الصدغي`
+
+### Facial Bones | عظام الوجه
+* **Single (العظام المفردة):** `Mandible - الفك السفلي`, `Vomer - الميكعة`, `Hyoid - اللامي`
+* **Paired (العظام المزدوجة / الثنائية):** `Maxilla - الفك العلوي`, `Premaxilla - ما قبل الفك العلوي`, `Nasal - الأنفي`, `Malar - الوجني`, `Lacrimal - الدمعي`, `Palatine - الحنكي`, `Pterygoid - الجناحي`, `Dorsal turbinate - القرينة الظهرية`, `Ventral turbinate - القرينة البطنية`
+
+---
+
+## 🛠️ Tech Stack | التقنيات المستخدمة
+* **3D Engine:** [Three.js](https://threejs.org/) (`WebGLRenderer`, `OrbitControls`, `GLTFLoader`, custom GLSL shader highlighting via `onBeforeCompile`)
+* **Color-Map UV Lookup:** Interactive pixel sampling on `color.png` mapped to 3D raycast UVs without baking overhead.
