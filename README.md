@@ -6,6 +6,7 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2ea44f?style=for-the-badge&logo=github)](https://yassinqp.github.io/Skull-Anatomy-Sheep-Skull/)
 ![Sketchfab](https://img.shields.io/badge/3D%20Model-Sketchfab-1CAAD9?style=for-the-badge&logo=sketchfab&logoColor=white)
 ![Blender](https://img.shields.io/badge/Colored%20with-Blender-F5792A?style=for-the-badge&logo=blender&logoColor=white)
+![AI Assisted](https://img.shields.io/badge/Completed%20with-AI-8A2BE2?style=for-the-badge)
 ![Three.js](https://img.shields.io/badge/Built%20with-Three.js-000000?style=for-the-badge&logo=three.js)
 ![Offline Ready](https://img.shields.io/badge/Mode-Online%20%26%20Offline-blue?style=for-the-badge)
 
@@ -46,13 +47,14 @@
 | Step | English | العربية |
 | :---: | :--- | :--- |
 | **1. Model** | **Sourced from Sketchfab:** The base 3D sheep skull (*Ovis aries*) model was obtained from **Sketchfab**. | **مصدر المجسم (Sketchfab):** تم أخذ النموذج ثلاثي الأبعاد لجمجمة الخروف من موقع **Sketchfab**. |
-| **2. Coloring** | **Painted & Extracted in Blender:** The model was imported into **Blender**, each bone was painted with a distinct solid Hex color via `Texture Paint`, and the color-map texture (`color.png`) was extracted from it. | **التلوين والاستخراج (Blender):** تم إدخال المجسم إلى برنامج **Blender** وتلوين كل عظمة بلون مميز بألوان صلبة، ثم استخراج وتصدير خريطة الألوان (`color.png`) منه. |
-| **3. Code** | **Interactive Web Viewer (`Three.js`):** The web application reads `color.png` via raycast UV coordinates to identify bones, highlight only the selected bone with a custom GLSL shader, and smoothly focus the camera on both desktop and mobile. | **الكود التفاعلي (`Three.js`):** تم بناء الكود الحالي ليربط النقر على المجسم بخريطة الألوان عبر إحداثيات `UV`، فيلوّن العظمة المختارة فقط ويوجه الكاميرا نحوها بسلاسة على الكمبيوتر والموبايل. |
+| **2. Coloring** | **Painted in Blender & Completed with AI:** The model was imported into **Blender**, initial bones were painted with solid Hex colors via `Texture Paint` and exported as `color.png`; the remaining bones, suture boundaries, and symmetry were then refined and completed using **AI** in 3D mesh space. | **التلوين بـ Blender والإكمال بالذكاء الاصطناعي:** تم إدخال المجسم إلى **Blender** وتلوين العظام الأساسية واستخراج خريطة الألوان (`color.png`) منه، ثم جرى إكمال باقي تلوين الجمجمة وتنظيف الحدود والتماثل باستخدام **الذكاء الاصطناعي**. |
+| **3. Code** | **Interactive Web Viewer (`Three.js`):** The web application reads `color.png` via raycast UV coordinates to identify bones, highlight only the selected bone with a custom GLSL shader, and smoothly focus the camera (including unobstructed angles for deep cranial/palatal bones) on both desktop and mobile. | **الكود التفاعلي (`Three.js`):** تم بناء الكود ليربط النقر على المجسم بخريطة الألوان عبر إحداثيات `UV`، فيلوّن العظمة المختارة وحدها ويوجه الكاميرا نحوها (مع زوايا مخصصة واضحة للعظام العميقة) بسلاسة على الكمبيوتر والموبايل. |
 
 ---
 
 ## 🛠️ Tech Stack | التقنيات المستخدمة
 * **3D Model Source:** [Sketchfab](https://sketchfab.com/) (3D sheep skull base mesh)
-* **3D Painting & Color Extraction:** [Blender](https://www.blender.org/) (Texture Paint & exported `color.png` bone mask)
+* **3D Painting & Color Extraction:** [Blender](https://www.blender.org/) (Texture Paint & initial `color.png` export)
+* **3D Mesh Refinement & Completion:** **AI-assisted 3D segmentation & cleanup** (completing remaining bones, smoothing sutures, preserving clean teeth)
 * **3D Web Engine:** [Three.js](https://threejs.org/) (`WebGLRenderer`, `OrbitControls`, `GLTFLoader`, custom GLSL shader highlighting via `onBeforeCompile`)
 * **Color-Map UV Lookup:** Interactive pixel sampling on `color.png` mapped to 3D raycast UVs.

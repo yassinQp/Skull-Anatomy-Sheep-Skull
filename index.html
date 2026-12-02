@@ -333,30 +333,30 @@
     const BONES = [
       // عظام القحف - المفردة
       { name: 'Occipital - القفوي', group: 'عظام القحف (Cranium)', subgroup: 'العظام المفردة', type: 'مفردة', midline: true, hex: '#800080', painted: true },
-      { name: 'Sphenoid - الوتدي', group: 'عظام القحف (Cranium)', subgroup: 'العظام المفردة', type: 'مفردة (داخلية)', midline: true, hex: '#008080', painted: false },
-      { name: 'Ethmoid - الغربالي', group: 'عظام القحف (Cranium)', subgroup: 'العظام المفردة', type: 'مفردة (داخلية)', midline: true, hex: '#DAA520', painted: false },
+      { name: 'Sphenoid - الوتدي', group: 'عظام القحف (Cranium)', subgroup: 'العظام المفردة', type: 'مفردة (داخلية)', midline: true, hex: '#008080', painted: true, viewDir: [-0.45, -0.87, 0.16], distMult: 0.48 },
+      { name: 'Ethmoid - الغربالي', group: 'عظام القحف (Cranium)', subgroup: 'العظام المفردة', type: 'مفردة (داخلية)', midline: false, hex: '#DAA520', painted: true, viewDir: [-0.15, 0.62, 0.77], distMult: 0.44 },
 
       // عظام القحف - المزدوجة (الثنائية)
-      { name: 'Interparietal - بين الجداريتين', group: 'عظام القحف (Cranium)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#808080', painted: false },
+      { name: 'Interparietal - بين الجداريتين', group: 'عظام القحف (Cranium)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: true, hex: '#808080', painted: true },
       { name: 'Parietal - الجداري', group: 'عظام القحف (Cranium)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#FFFF00', painted: true },
       { name: 'Frontal - الجبهي', group: 'عظام القحف (Cranium)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: true, hex: '#00FF00', painted: true },
       { name: 'Temporal - الصدغي', group: 'عظام القحف (Cranium)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#FF8000', painted: true },
 
       // عظام الوجه - المفردة
       { name: 'Mandible - الفك السفلي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المفردة', type: 'مفردة', midline: false, hex: '#FF0000', painted: true },
-      { name: 'Vomer - الميكعة', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المفردة', type: 'مفردة (داخلية)', midline: true, hex: '#006400', painted: false },
-      { name: 'Hyoid - اللامي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المفردة', type: 'مفردة (خلفية)', midline: true, hex: '#6495ED', painted: false },
+      { name: 'Vomer - الميكعة', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المفردة', type: 'مفردة (داخلية)', midline: true, hex: '#006400', painted: true, viewDir: [-0.62, -0.77, 0.14], distMult: 0.46 },
+      { name: 'Hyoid - اللامي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المفردة', type: 'مفردة (غير موجودة بالمسح)', midline: true, hex: '#6495ED', painted: false },
 
       // عظام الوجه - المزدوجة (الثنائية)
       { name: 'Maxilla - الفك العلوي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#0000FF', painted: true },
       { name: 'Premaxilla - ما قبل الفك العلوي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: true, hex: '#808000', painted: true },
       { name: 'Nasal - الأنفي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: true, hex: '#00FFFF', painted: true },
       { name: 'Malar - الوجني', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#8B4513', painted: true },
-      { name: 'Lacrimal - الدمعي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#FF69B4', painted: false },
-      { name: 'Palatine - الحنكي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة (داخلية)', midline: false, hex: '#000080', painted: false },
-      { name: 'Pterygoid - الجناحي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة (داخلية)', midline: false, hex: '#800000', painted: false },
-      { name: 'Dorsal turbinate - القرينة الظهرية', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة (داخلية)', midline: false, hex: '#FF00FF', painted: false },
-      { name: 'Ventral turbinate - القرينة البطنية', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة (داخلية)', midline: false, hex: '#4B0082', painted: false }
+      { name: 'Lacrimal - الدمعي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة', midline: false, hex: '#FF69B4', painted: true },
+      { name: 'Palatine - الحنكي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة (داخلية)', midline: true, hex: '#000080', painted: true, viewDir: [-0.52, -0.83, 0.18], distMult: 0.46 },
+      { name: 'Pterygoid - الجناحي', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة (داخلية)', midline: false, hex: '#800000', painted: true, viewDir: [-0.52, -0.82, 0.24], distMult: 0.44 },
+      { name: 'Dorsal turbinate - القرينة الظهرية', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة (داخلية)', midline: true, hex: '#FF00FF', painted: true, viewDir: [0.94, 0.24, 0.22], distMult: 0.44 },
+      { name: 'Ventral turbinate - القرينة البطنية', group: 'عظام الوجه (Facial Bones)', subgroup: 'العظام المزدوجة (الثنائية)', type: 'مزدوجة (داخلية غير ظاهرة بالمسح)', midline: false, hex: '#4B0082', painted: false }
     ].map((b) => {
       const n = parseInt(b.hex.slice(1), 16);
       return { ...b, r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
@@ -602,9 +602,25 @@
       }
       if (!targetFocus) return;
 
+      let dir = targetFocus.dir.clone();
+      if (bone.viewDir) {
+        // تحويل اتجاه العرض المخصص من محاور الجمجمة (U=أمام, V=أعلى, W=يمين) إلى الفضاء ثلاثي الأبعاد
+        const side = bone.midline ? (camera.position.z >= 0 ? 1 : -1) : ((clickedPoint ? clickedPoint.z >= 0 : camera.position.z >= 0) ? 1 : -1);
+        const [dU, dV, dW] = bone.viewDir;
+        const uAx = new THREE.Vector3(0.992, 0.010, 0.122);
+        const vAx = new THREE.Vector3(0.0, 0.997, -0.078);
+        const wAx = new THREE.Vector3(-0.122, 0.078, 0.990);
+        dir = new THREE.Vector3()
+          .addScaledVector(uAx, dU)
+          .addScaledVector(vAx, dV)
+          .addScaledVector(wAx, dW * side)
+          .normalize();
+      }
+
       const endTarget = targetFocus.center.clone();
-      const focusDist = skullSize * (camera.aspect < 1 ? 0.82 : 0.56);
-      const endPos = targetFocus.center.clone().addScaledVector(targetFocus.dir, focusDist);
+      const baseMult = bone.distMult || 0.56;
+      const focusDist = skullSize * (camera.aspect < 1 ? Math.max(0.75, baseMult + 0.24) : baseMult);
+      const endPos = targetFocus.center.clone().addScaledVector(dir, focusDist);
       camAnim = {
         startTime: performance.now(),
         duration: 650,
@@ -706,11 +722,22 @@
               if (uMode > 0.5) {
                 vec3 maskCol = texture2D(uColorMap, vBoneUv).rgb;
                 if (uMode > 1.5) {
-                  vec3 maskLinear = pow(maskCol, vec3(2.2));
-                  diffuseColor.rgb = mix(diffuseColor.rgb, maskLinear, 0.65);
-                } else if (distance(maskCol, uSelectedColor) < 0.16) {
+                  if (length(maskCol) > 0.05) {
+                    vec3 maskLinear = pow(maskCol, vec3(2.2));
+                    diffuseColor.rgb = mix(diffuseColor.rgb, maskLinear, 0.72);
+                  }
+                } else if (distance(maskCol, uSelectedColor) < 0.16 && length(maskCol) > 0.05) {
                   vec3 selLinear = pow(uSelectedColor, vec3(2.2));
                   diffuseColor.rgb = mix(diffuseColor.rgb, selLinear, 0.78);
+                }
+              }
+            `)
+            .replace('#include <emissivemap_fragment>', `
+              #include <emissivemap_fragment>
+              if (uMode > 0.5 && uMode < 1.5) {
+                vec3 maskEm = texture2D(uColorMap, vBoneUv).rgb;
+                if (distance(maskEm, uSelectedColor) < 0.16 && length(maskEm) > 0.05) {
+                  totalEmissiveRadiance += pow(uSelectedColor, vec3(2.2)) * 0.45;
                 }
               }
             `);
@@ -727,7 +754,6 @@
       const isLocalFile = window.location.protocol === 'file:';
 
       if (isLocalFile) {
-        // وضع التشغيل المحلي المباشر (file://): تحميل ملفات البيانات JS لتجنب قيود CORS
         loadingText.textContent = 'جاري تحميل بيانات الجمجمة محليًا...';
         await Promise.all([loadScript('skull-data.js'), loadScript('color-map-data.js')]);
         await setColorMapSource(window.COLOR_MAP_DATA);
@@ -738,7 +764,6 @@
         return;
       }
 
-      // وضع الإنترنت أو الخادم (http/https): دعم الأجزاء المقسّمة أو ملف glb المباشر
       try {
         await setColorMapSource('color.png');
         const partsRes = await fetch('model-parts.json').catch(() => null);
@@ -797,7 +822,6 @@
           );
         });
       } catch (httpErr) {
-        // خطة بديلة إذا لم تتوفر الملفات الثنائية وُرفعت ملفات JS فقط
         loadingText.textContent = 'جاري التحميل من ملفات البيانات الاحتياطية...';
         await Promise.all([loadScript('skull-data.js'), loadScript('color-map-data.js')]);
         await setColorMapSource(window.COLOR_MAP_DATA);
@@ -839,9 +863,12 @@
       const [r, g, b] = colorCtx.getImageData(px, py, 1, 1).data;
 
       let best = null, bestDist = Infinity;
-      for (const bone of BONES) {
-        const d = Math.hypot(r - bone.r, g - bone.g, b - bone.b);
-        if (d < 45 && d < bestDist) { best = bone; bestDist = d; }
+      if (r + g + b > 20) {
+        for (const bone of BONES) {
+          if (!bone.painted) continue;
+          const d = Math.hypot(r - bone.r, g - bone.g, b - bone.b);
+          if (d < 45 && d < bestDist) { best = bone; bestDist = d; }
+        }
       }
 
       selectBone(best, hits[0].point);
